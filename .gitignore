@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+sources/
+resultats/
+config-seance.js
+code-tour.txt
+*en-clair*

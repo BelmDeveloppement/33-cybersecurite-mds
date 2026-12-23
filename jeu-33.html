@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JOUEUR · Jeu 33 Cybersécurité</title>
+<link rel="stylesheet" href="style-33.css?v=1">
+</head>
+<body>
+<div id="bandeau-apercu" hidden></div>
+<header>
+  <span class="titre">Jeu 33 · Cybersécurité</span>
+  <span id="bandeau-q" aria-live="polite">Bienvenue</span>
+  <span id="mon-score"></span>
+  <span class="voyant" id="voyant" aria-live="polite">■ Synchro : en attente</span>
+</header>
+<nav id="onglets" hidden>
+  <button data-onglet="direct" aria-pressed="true">En direct</button>
+  <button id="onglet-fichiers" data-onglet="fichiers" aria-pressed="false">Livrables</button>
+  <button data-onglet="signal" aria-pressed="false">Signalements <span id="nb-signal"></span></button>
+  <button data-onglet="test" aria-pressed="false" id="onglet-test" hidden>Test final</button>
+  <button data-onglet="fin" aria-pressed="false">Contrôle, export, remise à zéro</button>
+</nav>
+<main>
+
+<!-- ================= JOUEUR ================= -->
+<div id="vue-joueur">
+  <section class="carte" id="accueil">
+    <h2>Entrer dans la séance</h2>
+    <p>Votre nom et votre prénom sont chiffrés : seul votre enseignant les lit. Votre pseudo et votre avatar sont affichés dans le classement.</p>
+    <div class="champs">
+      <div><label for="nom">Nom</label><input id="nom" autocomplete="family-name" maxlength="60"></div>
+      <div><label for="prenom">Prénom</label><input id="prenom" autocomplete="given-name" maxlength="60"></div>
+      <div><label for="pseudo">Pseudo</label><input id="pseudo" maxlength="20"></div>
+    </div>
+    <label id="lib-avatar">Avatar</label>
+    <div class="avatars" id="avatars" role="group" aria-labelledby="lib-avatar"></div>
+    <p><button class="action" id="btn-entrer">Entrer</button></p>
+    <p class="statut" id="statut-accueil" role="status"></p>
+  </section>
+
+  <div id="direct" hidden>
+    <p class="statut" id="statut-inscription" role="status"></p>
+    <p id="doc-seance" hidden><a id="lien-doc" class="action second">Télécharger la feuille de travail (Word)</a></p>
+    <section class="carte" id="p-attente">
+      <h2>Vous êtes dans la séance</h2>
+      <p>Suivez l'écran projeté. La Question s'affichera ici toute seule.</p>
+    </section>
+
+    <section class="carte" id="p-question" hidden>
+      <p id="enonce"></p>
+      <div class="choix" id="choix"></div>
+      <p class="statut" id="statut-reponse" role="status"></p>
+    </section>
+
+    <section class="carte" id="p-livrable" hidden>
+      <h2 id="titre-livrable"></h2>
+      <p id="consigne-livrable"></p>
+      <p><a id="lien-modele" class="action" download>1. Télécharger le modèle</a></p>
+      <p class="statut" id="statut-modele"></p>
+      <label for="fichier">2. Choisir le fichier rempli (.docx)</label>
+      <input id="fichier" type="file" accept=".docx">
+      <p id="nom-final"></p>
+      <p><button class="action" id="btn-envoyer" disabled>3. Envoyer mon livrable</button></p>
+      <p class="statut" id="statut-envoi" role="status"></p>
+      <div class="avis" id="repli" hidden>Envoi non confirmé. Repli par mail : <a id="lien-repli" href="#">ouvrir mon mail</a>, puis joignez votre fichier vous-même.</div>
+    </section>
+
+    <section class="carte" id="p-test" hidden>
+      <p class="statut" id="test-etat" role="status"></p>
+      <div class="grille" id="test-grille" role="group" aria-label="Aller à une question"></div>
+      <p id="test-enonce"></p>
+      <div class="choix" id="test-choix"></div>
+      <div class="ligne">
+        <button class="action second" id="test-prec">◀ Précédente</button>
+        <button class="action second" id="test-suiv">Suivante ▶</button>
+        <button class="action" id="test-valider">Valider le test (définitif)</button>
+      </div>
+      <p class="statut" id="test-message" role="status"></p>
+    </section>
+
+    <details class="carte"><summary>Secours : l'écran ne suit plus, ou je veux signaler un problème</summary>
+      <p class="ligne"><button class="action second" id="btn-resync-joueur">Resynchroniser</button></p>
+      <div id="zone-livrable-secours"><label for="choix-livrable">Ouvrir un livrable moi-même</label>
+      <select id="choix-livrable"><option value="">— choisir —</option></select></div>
+      <h3>Signaler un problème (non anonyme)</h3>
+      <label for="signal-type">Type de problème</label><select id="signal-type"></select>
+      <label for="signal-texte">Décrivez le problème</label>
+      <textarea id="signal-texte" maxlength="500"></textarea>
+      <p><button class="action" id="btn-signaler">Signaler</button></p>
+      <p class="statut" id="statut-signal" role="status"></p>
+    </details>
+  </div>
+</div>
+
+<!-- ================= TDC (enseignant : lien secret du document enseignant) ================= -->
+<div id="vue-tdc" hidden>
+ <p class="avis" id="tour-fermee">■ Tour fermée. Ouvrez-la avec le lien complet du document enseignant.</p>
+ <div id="tour-ouverte" hidden>
+
+  <div data-vue="direct">
+    <section class="carte">
+      <h2>Séance <span id="code-seance">—</span> · <span id="nb-inscrits">0 inscrit</span></h2>
+      <p class="statut" id="diapo-courante">Diapositive courante : —</p>
+      <p id="q-texte"></p>
+      <p class="statut" id="q-compte"></p>
+      <p id="q-absents"></p>
+      <div class="ligne">
+        <button class="action" id="btn-clore" disabled>Clore et corriger</button>
+        <button class="action second" id="btn-detail" disabled>Correction très détaillée</button>
+        <a class="action second" id="lien-projection" target="_blank" rel="noopener">Ouvrir l'écran PROJECTION</a>
+      </div>
+      <div id="detail" class="avis" hidden></div>
+    </section>
+    <section class="carte">
+      <h2>Plan B : si PowerPoint ne pilote plus les écrans</h2>
+      <div class="ligne" id="boutons-livrables"></div>
+      <label for="plan-b">Numéro de la page affichée</label>
+      <div class="ligne"><input id="plan-b" type="number" min="1">
+        <button class="action" id="btn-plan-b">Afficher cette page</button>
+        <button class="action second" id="btn-resync">Resynchroniser</button></div>
+      <p class="statut" id="statut-plan-b" role="status"></p>
+    </section>
+    <section class="carte"><h2>Questions de la séance</h2>
+      <div class="defile"><table><thead><tr><th>Question</th><th>Page</th><th>Énoncé</th><th>État</th><th>Réponses</th><th>Actions</th></tr></thead><tbody id="corps-questions"></tbody></table></div>
+    </section>
+    <section class="carte"><h2>Classement</h2>
+      <div class="defile"><table><thead><tr><th>Rang</th><th>Joueur</th><th>Nom et prénom</th><th>Points</th><th>Progression</th></tr></thead><tbody id="corps-classement"></tbody></table></div>
+    </section>
+  </div>
+
+  <div data-vue="fichiers" hidden>
+    <section class="carte" id="carte-reception">
+      <h2>Réception des fichiers des joueurs</h2>
+      <p>Tous les joueurs inscrits, un livrable par ligne. Les fichiers sont renommés NOM_Prenom_jeu33_exercice_AAAA-MM-JJ. Données personnelles : à ranger dans « resultats », jamais à publier.</p>
+      <p class="statut" id="rec-bilan" role="status"></p>
+      <div class="ligne">
+        <button class="action" id="rec-xlsx">Exporter la liste (.xlsx)</button>
+        <button class="action" id="rec-zip">Télécharger tous les fichiers reçus (.zip)</button></div>
+      <p class="statut" id="rec-etat" role="status"></p>
+      <div class="defile"><table><thead><tr><th>Pseudo</th><th>Nom</th><th>Prénom</th><th>Exercice</th><th>Réception</th><th>Nom du fichier</th><th>Date</th><th>Note</th></tr></thead><tbody id="corps-suivi"></tbody></table></div>
+    </section>
+    <section class="carte"><h2>Notation (trois critères : 0, 2, 3 ou 5)</h2>
+      <div class="champs">
+        <div><label for="notation-joueur">Étudiant</label><select id="notation-joueur"></select></div>
+        <div><label for="notation-livrable">Exercice</label><select id="notation-livrable"></select></div>
+        <div><label for="c1">Pertinence</label><select id="c1"><option>0</option><option>2</option><option>3</option><option>5</option></select></div>
+        <div><label for="c2">Méthode</label><select id="c2"><option>0</option><option>2</option><option>3</option><option>5</option></select></div>
+        <div><label for="c3">Qualité</label><select id="c3"><option>0</option><option>2</option><option>3</option><option>5</option></select></div>
+      </div>
+      <p><button class="action" id="btn-noter">Enregistrer la note</button></p>
+    </section>
+  </div>
+
+  <div data-vue="signal" hidden>
+    <section class="carte"><h2>Signalements (non anonymes, à approuver)</h2>
+      <div class="defile"><table><thead><tr><th>Date</th><th>Auteur</th><th>Page ou Question</th><th>Type</th><th>Problème</th><th>Statut</th><th></th></tr></thead><tbody id="corps-signalements"></tbody></table></div>
+      <h3>Signaler moi-même</h3>
+      <textarea id="signal-prof" maxlength="500" aria-label="Problème constaté par l'enseignant"></textarea>
+      <div class="ligne"><button class="action" id="btn-signal-prof">Signaler</button>
+        <button class="action second" id="btn-backlog">Revue de backlog (fin de séance)</button></div>
+      <div id="backlog" hidden><h3>Backlog des signalements de la séance</h3><ul id="liste-backlog"></ul>
+        <p><a id="lien-backlog-csv" class="action" download>Télécharger le CSV</a></p></div>
+    </section>
+  </div>
+
+  <div data-vue="test" hidden>
+    <section class="carte"><h2>Test final : 50 questions tirées de la banque</h2>
+      <p>La page « règles et déroulement » du PowerPoint ouvre le test. La page « résultats » le clôt si tous les étudiants ont validé ; sinon, c'est vous qui décidez de clore.</p>
+      <p class="statut" id="t-etat" role="status"></p>
+      <div class="ligne">
+        <button class="action" id="t-ouvrir">Ouvrir le test</button>
+        <button class="action" id="t-clore" disabled>Clore le test</button>
+        <button class="action second" id="t-projeter" disabled>Projeter le classement du test (pseudos et notes)</button>
+      </div>
+      <div class="defile"><table><thead><tr><th>Pseudo</th><th>Nom et prénom</th><th>État</th><th>Réponses</th><th>Note /20</th></tr></thead><tbody id="t-joueurs"></tbody></table></div>
+    </section>
+    <section class="carte" id="t-carte-questions" hidden><h2>Les 50 questions de cette séance</h2>
+      <p>Le numéro est celui de la banque, de 1 à 600. Une question neutralisée ne compte pour personne.</p>
+      <div class="defile"><table><thead><tr><th>N°</th><th>Thème</th><th>Question</th><th>Justes</th><th>Actions</th></tr></thead><tbody id="t-questions"></tbody></table></div>
+    </section>
+  </div>
+
+  <div data-vue="fin" hidden>
+    <section class="carte"><h2>Contrôle avant séance</h2>
+      <p><button class="action" id="btn-test">Test de transfert (300 Ko, aller-retour)</button></p>
+      <p class="statut" id="statut-test" role="status"></p>
+      <p><button class="action second" id="btn-apercu">Aperçu joueur</button></p>
+      <div id="cadre-apercu" hidden><iframe id="iframe-apercu" title="Aperçu joueur" style="width:100%;max-width:560px;height:640px;border:3px solid #FF8A3D"></iframe></div>
+    </section>
+    <section class="carte"><h2>Export de la séance</h2>
+      <p>Un seul ZIP : synthèse, classement, détail par étudiant, livrables et signalements. À ranger dans « resultats ».</p>
+      <p><button class="action" id="btn-exporter">Exporter la séance (.zip)</button></p>
+      <h3>Remise à zéro</h3>
+      <p>À lancer avant chaque vraie séance, si vous avez fait un essai avec la même séance.</p>
+      <p><button class="action second" id="btn-reset">Nouvelle partie</button></p>
+      <p class="statut" id="statut-tdc" role="status"></p>
+    </section>
+  </div>
+ </div>
+</div>
+</main>
+<footer>© 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés. Source : production de l'auteur.</footer>
+
+<script>var AC = {};   // requis par le moteur commun avant son chargement</script>
+<script src="moteur/transport/relais.js?v=1"></script>
+<script src="moteur/moteur/classement.js?v=1"></script>
+<script src="moteur/moteur/points-cours.js?v=1"></script>
+<script src="moteur/moteur/seance-cours.js?v=1"></script>
+<script src="moteur/moteur/test-final.js?v=1"></script>
+<script src="moteur/moteur/bilan-test.js?v=1"></script>
+<script src="moteur/moteur/livrables.js?v=1"></script>
+<script src="moteur/moteur/export.js?v=1"></script>
+<script src="moteur/moteur/signalements.js?v=1"></script>
+<script src="moteur/moteur/apercu.js?v=1"></script>
+<script src="moteur/moteur/voyant.js?v=1"></script>
+<script src="moteur/moteur/chiffrement.js?v=1"></script>
+<script src="moteur/moteur/enveloppe.js?v=1"></script>
+<script src="cles-tour.js?v=1"></script>
+<script src="questions-33.js?v=1"></script>
+<script src="corriges-33.js?v=1"></script>
+<script src="config-seance.js" onerror="window.CONFIG_SEANCE = {}"></script>
+<script src="app-33.js?v=1"></script>
+</body>
+</html>

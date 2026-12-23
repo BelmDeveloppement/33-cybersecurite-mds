@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROJECTION · Classement · Jeu 33 Cybersécurité</title>
+<link rel="stylesheet" href="style-33.css?v=1">
+<style>
+  main { max-width: none; padding: 20px 32px; }
+  #q { font-size: 30px; font-weight: bold; margin: 0 0 8px; } #compte { font-size: 26px; font-weight: bold; margin: 0 0 12px; }
+  .rep { display: grid; grid-template-columns: 1fr 280px 130px; gap: 6px 16px; align-items: center; font-size: 22px; margin-bottom: 6px; }
+  .rep.bonne { font-weight: bold; background: #CFE9F8; }
+  #cl { display: grid; gap: 8px 40px; grid-auto-flow: row; } #cl.deux { grid-template-columns: 1fr 1fr; }
+  .j { display: grid; grid-template-columns: 46px 44px minmax(0, 1.1fr) minmax(0, 2fr) 110px; gap: 12px; align-items: center; font-size: 24px; }
+  .j b { text-align: right; } .j .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .barre { height: 24px; border-radius: 12px; }
+  .barre i { transition: width .8s; } @media (prefers-reduced-motion: reduce) { .barre i { transition: none; } }
+</style>
+</head>
+<body>
+<header><span class="titre">Jeu 33 · Cybersécurité</span><span id="bandeau-q">Classement</span><span class="voyant" id="voyant">■ Synchro : en attente</span></header>
+<main>
+  <section class="carte" id="zone-q" hidden><p id="q"></p><p id="compte"></p><div id="rep"></div></section>
+  <section class="carte"><h2 id="titre-cl">Classement</h2><div id="cl"></div><p id="vide">Les joueurs apparaissent ici après leur inscription.</p></section>
+</main>
+<footer>© 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés. Source : production de l'auteur.</footer>
+<script>var AC = {};</script>
+<script src="moteur/transport/relais.js?v=1"></script>
+<script src="moteur/moteur/voyant.js?v=1"></script>
+<script src="moteur/moteur/enveloppe.js?v=1"></script>
+<script src="cles-tour.js?v=1"></script>
+<script src="questions-33.js?v=1"></script>
+<script>
+/* Écran projeté : pseudos seulement, jamais un nom. La bonne réponse n'arrive qu'après la clôture par la tour. */
+(function () {
+  const el = i => document.getElementById(i), sid = (AC.hash().sid || '').replace(/[^a-zA-Z0-9]/g, '');
+  const QS = new Map(((AC.QUESTIONS[sid] || {}).qs || []).map(q => [q.num, q])), PUB = AC.ENVELOPPE.clesPubliques(AC.CLES.pub);
+  let e = null, c = null, ct = null, liaison = '';
+  const relay = sid.length >= 6 ? new AC.Relay(undefined, sid) : null;
+  const barre = pct => { const b = document.createElement('div'), i = document.createElement('i'); b.className = 'barre'; i.style.width = pct + '%'; b.append(i); return b; };
+  const T = (t, cl, tag) => { const s = document.createElement(tag || 'span'); s.textContent = t; if (cl) s.className = cl; return s; };
+  function voyant(x) { if (x) liaison = x; el('voyant').textContent = 'Synchro : ' + AC.VOYANT.libelleVoyant(AC.VOYANT.etatVoyant(relay && relay.wsUp() ? 'WebSocket' : liaison === 'ok' ? 'ntfy' : '')); }
+  function dessiner() {
+    const enTest = e && e.test && (e.test.e === 'ouvert' || ct || !QS.get(e.q));
+    const d = !enTest && e && QS.get(e.q), b = d && e.clos[e.q];
+    el('zone-q').hidden = !d; el('bandeau-q').textContent = d ? `Question ${d.num} · page ${d.p}` : enTest ? 'Test final' : 'Classement';
+    if (enTest) { el('zone-q').hidden = false; el('q').textContent = 'Test final'; el('compte').textContent = `${e.test.e === 'ouvert' ? '● Ouvert' : '■ Clos'} · ${e.tn || 0} terminé${e.tn > 1 ? 's' : ''} sur ${e.t}`; el('rep').replaceChildren(); }
+    if (d) {
+      el('q').textContent = d.q; el('compte').textContent = (b ? '■ Close · ' : '● Ouverte · ') + `${e.n} réponse${e.n > 1 ? 's' : ''} sur ${e.t}`;
+      el('rep').replaceChildren(...(b && e.rp ? d.o.map((o, i) => { const l = document.createElement('div'), ok = b.includes('ABCDEF'[i]); l.className = 'rep' + (ok ? ' bonne' : ''); l.append(T(`${ok ? '✓' : '✗'} ${'ABCDEF'[i]}. ${o}`), barre(e.n ? 100 * e.rp[i] / e.n : 0), T(`${e.rp[i]} (${e.n ? Math.round(100 * e.rp[i] / e.n) : 0} %)`)); return l; }) : []));
+    }
+    if (enTest && ct) {
+      el('vide').hidden = true; el('titre-cl').textContent = 'Classement du test final · sur 20'; el('cl').className = ct.j.length > 10 ? 'deux' : ''; let rg = 0, av;
+      el('cl').replaceChildren(...ct.j.map((x, i) => { if (x[3] !== av) { rg = i + 1; av = x[3]; } const l = document.createElement('div'); l.className = 'j'; l.append(T(rg, '', 'b'), T(x[2]), T(x[1], 'n'), barre(5 * x[3]), T(String(x[3]).replace('.', ',') + ' / 20')); return l; })); return;
+    }
+    const j = c ? c.j : []; el('vide').hidden = !!j.length; el('cl').className = j.length > 10 ? 'deux' : '';
+    el('titre-cl').textContent = c && c.max ? `Classement · sur ${c.max} point${c.max > 1 ? 's' : ''}` : 'Joueurs inscrits';
+    el('cl').replaceChildren(...j.map(x => { const l = document.createElement('div'); l.className = 'j'; l.append(T(c.max ? x[4] : '–', '', 'b'), T(x[2]), T(x[1], 'n'), barre(c.max ? 100 * x[3] / c.max : 0), T(`${x[3]} pt${x[3] > 1 ? 's' : ''}`)); return l; }));
+  }
+  if (!relay) { el('vide').textContent = '✗ Séance absente : ouvrez cet écran depuis la tour.'; return; }
+  relay.sub(relay.tA, 0, async o => {
+    if (!o || o.k !== 't') return;
+    const m = await AC.ENVELOPPE.verifier(await PUB, o); if (!m || m.sid !== sid) return;
+    if (m.k === 'etat' && (!e || m.ts > e.ts)) { if (e && e.gen !== m.gen) c = ct = null; e = m; dessiner(); }
+    if (m.k === 'clt' && (!ct || m.ts > ct.ts) && (!e || m.gen >= e.gen)) { ct = m; dessiner(); }
+    if (m.k === 'cl' && (!c || m.ts > c.ts) && (!e || m.gen >= e.gen)) { c = m; dessiner(); }
+  }, voyant);
+  setInterval(voyant, 5000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+/* © 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés. Règle 9 : bleu, orange, jaune ; toujours un mot ou un symbole en plus. */
+* { box-sizing: border-box; }
+body { font-family: Calibri, Carlito, Arial, sans-serif; margin: 0; color: #1F2A5C; background: #F3F5F9; font-size: 17px; line-height: 1.4; }
+header { background: #1F2A5C; color: #fff; padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+header .titre { font-weight: bold; }
+#bandeau-q { font-size: 22px; font-weight: bold; flex: 1 1 260px; }
+#mon-score { font-weight: bold; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 20px; background: #fff; border-bottom: 2px solid #56B4E9; }
+button, a.action { font: inherit; }
+nav button, .action { padding: 8px 14px; border: 2px solid #1F2A5C; border-radius: 6px; background: #fff; color: #1F2A5C; cursor: pointer; font-weight: bold; text-decoration: none; display: inline-block; }
+nav button[aria-pressed="true"] { background: #1F2A5C; color: #fff; }
+.action { background: #56B4E9; }
+.action.second { background: #fff; }
+.action:disabled { background: #eee; border-color: #777; color: #555; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #FF8A3D; outline-offset: 2px; }
+main { padding: 16px 20px; max-width: 1100px; margin: 0 auto; }
+[hidden] { display: none !important; }
+.carte { background: #fff; border: 1px solid #C9D3E6; border-radius: 10px; padding: 14px 18px; margin: 0 0 14px; }
+.carte h2 { font-size: 20px; margin: 0 0 8px; }
+.carte h3 { font-size: 17px; margin: 14px 0 4px; }
+label { display: block; margin: 8px 0 2px; font-weight: bold; }
+input, select, textarea { font: inherit; padding: 7px; border: 1px solid #5B6B94; border-radius: 5px; max-width: 100%; }
+input:not([type=file]):not([type=number]), select { min-width: 240px; }
+textarea { width: 100%; min-height: 70px; }
+.champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 18px; }
+.champs input { width: 100%; }
+.statut { font-weight: bold; margin: 8px 0; min-height: 1.4em; }
+.voyant { display: inline-block; padding: 3px 10px; border: 2px solid currentColor; border-radius: 5px; font-weight: bold; }
+.avis { background: #FFF4E8; border-left: 6px solid #FF8A3D; padding: 8px 12px; margin: 8px 0; }
+.ligne { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.defile { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin-top: 8px; background: #fff; }
+th, td { border: 1px solid #C9D3E6; padding: 6px 8px; text-align: left; font-size: 15px; vertical-align: top; }
+th { background: #1F2A5C; color: #fff; }
+td .action { padding: 3px 8px; margin: 1px; font-size: 14px; }
+.avatars { display: flex; flex-wrap: wrap; gap: 8px; }
+.avatars button { font-size: 28px; width: 62px; height: 68px; border: 2px solid #C9D3E6; border-radius: 8px; background: #fff; cursor: pointer; line-height: 1.1; padding: 2px; }
+.avatars button span { display: block; font-size: 13px; font-weight: bold; min-height: 16px; }
+.avatars button[aria-pressed="true"] { border: 4px solid #1F2A5C; background: #F0E442; }
+#enonce { font-size: 23px; font-weight: bold; margin: 4px 0 14px; }
+.choix { display: grid; gap: 10px; }
+.choix button { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; text-align: left; font-size: 18px; padding: 12px; border: 2px solid #5B6B94; border-radius: 8px; background: #fff; color: #1F2A5C; cursor: pointer; }
+.choix button:disabled { cursor: default; color: #1F2A5C; }
+.choix .lettre { width: 40px; height: 40px; border-radius: 50%; background: #56B4E9; display: grid; place-items: center; font-weight: bold; }
+.choix .marque { font-weight: bold; }
+.choix button.choisi { border: 4px solid #1F2A5C; background: #F0E442; }
+.choix button.bonne { border: 4px solid #1F2A5C; background: #CFE9F8; }
+.choix button.fausse { border: 4px dashed #1F2A5C; background: #FFE0CC; }
+.barre { height: 16px; background: #E3E9F4; border: 1px solid #5B6B94; border-radius: 8px; overflow: hidden; min-width: 110px; }
+.barre i { display: block; height: 100%; background: #56B4E9; }
+details > summary { cursor: pointer; font-weight: bold; }
+footer { font-size: 13px; padding: 8px 20px 20px; max-width: 1100px; margin: 0 auto; }
+body.apercu { border: 6px solid #FF8A3D; min-height: 100vh; }
+#bandeau-apercu { background: #FF8A3D; color: #1F2A5C; font-weight: bold; text-align: center; padding: 6px; }
+@media (max-width: 560px) { .choix button { grid-template-columns: 44px 1fr; } .choix .marque { grid-column: 2; } #enonce { font-size: 20px; } }
+.grille { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 14px; }
+.grille button { width: 50px; height: 40px; border: 2px solid #5B6B94; border-radius: 6px; background: #fff; color: #1F2A5C; cursor: pointer; font-size: 15px; padding: 0; }
+.grille button.fait { background: #CFE9F8; font-weight: bold; }
+.grille button[aria-current="true"] { border: 4px solid #1F2A5C; background: #F0E442; }
+#test-enonce { font-size: 21px; font-weight: bold; }
