@@ -147,5 +147,149 @@ AC.QUESTIONS = {
     ]
    }
   ]
+ },
+ "MDS33S2": {
+  "titre": "Séance 2 · Mots de passe et cryptographie",
+  "doc": {
+   "nom": "33-modele-seance-2.docx",
+   "url": "modeles/33-modele-seance-2.docx"
+  },
+  "pages": {
+   "4": "QJ2-1",
+   "5": "QJ2-1:c",
+   "6": "QJ2-2",
+   "7": "QJ2-2:c",
+   "13": "QJ2-3",
+   "14": "QJ2-3:c",
+   "17": "QJ2-4",
+   "18": "QJ2-4:c",
+   "23": "QJ2-5",
+   "24": "QJ2-5:c",
+   "28": "QJ2-6",
+   "29": "QJ2-6:c",
+   "38": "QJ2-7",
+   "39": "QJ2-7:c",
+   "42": "QJ2-8",
+   "43": "QJ2-8:c",
+   "48": "QJ2-9",
+   "49": "QJ2-9:c",
+   "52": "QJ2-10",
+   "53": "QJ2-10:c"
+  },
+  "qs": [
+   {
+    "num": "J2-1",
+    "p": 4,
+    "q": "Une ancienne alternante se reconnecte au compte LinkedIn commun d'un client. Elle lit les messages privés, sans rien publier ni modifier. Le compte fonctionne. Toute l'équipe utilise le même identifiant. Quels besoins sont touchés ?",
+    "o": [
+     "Intégrité",
+     "Preuve",
+     "Disponibilité",
+     "Confidentialité"
+    ],
+    "multi": true
+   },
+   {
+    "num": "J2-2",
+    "p": 6,
+    "q": "Inès reçoit un appel : « Ici le support Instagram. Nous bloquons un pirate sur votre compte. Lisez-moi vite le code que vous venez de recevoir. » Un code vient bien d'arriver sur son téléphone. Que fait-elle ?",
+    "o": [
+     "Elle lit le code, puisque l'appel et le code arrivent au même moment",
+     "Elle demande à l'interlocuteur son nom et son numéro de dossier avant de lire le code",
+     "Elle raccroche, puis change le mot de passe du compte",
+     "Elle ignore l'appel et supprime le message, sans rien faire d'autre"
+    ]
+   },
+   {
+    "num": "J2-3",
+    "p": 13,
+    "q": "La boutique où Karim achète ses baskets annonce une fuite de mots de passe. Karim utilisait le même mot de passe pour administrer les 14 sites des clients de l'agence. Que fait-il en premier ?",
+    "o": [
+     "Il change le mot de passe de la boutique, puisque c'est elle qui a été piratée",
+     "Il change celui des 14 sites, avec un mot de passe différent pour chacun",
+     "Il surveille les 14 sites pendant une semaine, et change tout en cas d'anomalie",
+     "Il ajoute un chiffre et un point d'exclamation à la fin de son mot de passe habituel"
+    ]
+   },
+   {
+    "num": "J2-4",
+    "p": 17,
+    "q": "Solène veut une seule phrase sur les mots de passe dans la future charte. Laquelle retenez-vous ?",
+    "o": [
+     "« Au moins 8 caractères, à changer tous les trois mois »",
+     "« Au moins 14 caractères, le même pour tous les outils de l'agence, afin de ne pas l'oublier »",
+     "« Une majuscule, un chiffre et un symbole, sans longueur imposée »",
+     "« Un mot de passe long et différent par outil, créé par le gestionnaire »"
+    ]
+   },
+   {
+    "num": "J2-5",
+    "p": 23,
+    "q": "L'agence compare cinq façons de se connecter. Lesquelles sont vraiment multifacteur, c'est-à-dire avec deux familles de preuves différentes ?",
+    "o": [
+     "Mot de passe, puis réponse à une question secrète",
+     "Mot de passe, puis code d'une application sur le téléphone",
+     "Mot de passe, puis code envoyé par courriel",
+     "Empreinte digitale, puis clé physique branchée au PC",
+     "Mot de passe, puis second mot de passe"
+    ],
+    "multi": true
+   },
+   {
+    "num": "J2-6",
+    "p": 28,
+    "q": "Vendredi, 17 h. C'est le dernier jour d'une alternante, qui publiait pour 9 clients avec son propre accès. Tout s'est très bien passé. Quand retirer ses droits ?",
+    "o": [
+     "Dès la fin de sa mission, le soir même",
+     "À la prochaine revue annuelle des accès, pour traiter tous les départs en même temps",
+     "Dans un mois, au cas où un client aurait encore besoin d'elle",
+     "Inutile : son accès est à son nom, on saurait si elle s'en servait"
+    ]
+   },
+   {
+    "num": "J2-7",
+    "p": 38,
+    "q": "Inès doit envoyer un fichier de 3 200 prospects à l'imprimeur d'un client, qui n'a pas d'espace sécurisé. Quel envoi choisit-elle ?",
+    "o": [
+     "En pièce jointe, avec la mention « confidentiel » dans l'objet du message",
+     "Par un lien de partage, ouvert à toute personne qui le possède",
+     "En archive chiffrée, avec le mot de passe à la fin du même message",
+     "En archive chiffrée, avec le mot de passe donné par téléphone"
+    ]
+   },
+   {
+    "num": "J2-8",
+    "p": 42,
+    "q": "Une cliente oublie son mot de passe sur la boutique que votre agence gère. Elle reçoit aussitôt ce courriel : « Votre mot de passe est Soleil34 ». Que révèle ce message ?",
+    "o": [
+     "La boutique chiffre bien les mots de passe, puisqu'elle a su le retrouver",
+     "La cliente a choisi un mot de passe trop court pour être protégé par le site",
+     "La boutique garde les mots de passe sous une forme lisible",
+     "La messagerie de la cliente a été piratée"
+    ]
+   },
+   {
+    "num": "J2-9",
+    "p": 48,
+    "q": "Une fausse boutique imite « Les Vergers de Lise ». Même logo, mêmes photos, adresse vergers-de-lise-promo.example. Le navigateur affiche https, sans aucune alerte. Que prouve ce https ?",
+    "o": [
+     "Que la connexion avec cette adresse est chiffrée",
+     "Que la boutique appartient bien à la marque dont elle affiche le logo",
+     "Que le commerçant a été contrôlé avant d'ouvrir",
+     "Que l'on sera remboursé si la commande n'arrive pas"
+    ]
+   },
+   {
+    "num": "J2-10",
+    "p": 52,
+    "q": "Un nouveau client utilise un seul mot de passe, connu de six personnes, pour ses trois réseaux sociaux. Aucun second facteur. Vous avez trente minutes avec lui. Par quoi commencez-vous ?",
+    "o": [
+     "Vous lui faites apprendre un mot de passe unique de vingt caractères",
+     "Vous donnez un accès à chacun et activez le second facteur",
+     "Vous programmez un changement du mot de passe chaque mois, avec un message aux six personnes",
+     "Vous installez un antivirus sur les téléphones de toute l'équipe"
+    ]
+   }
+  ]
  }
 };
