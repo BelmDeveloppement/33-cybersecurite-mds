@@ -41,7 +41,9 @@
 
   <div id="direct" hidden>
     <p class="statut" id="statut-inscription" role="status"></p>
-    <p id="doc-seance" hidden><a id="lien-doc" class="action second">Télécharger la feuille de travail (Word)</a></p>
+    <p id="doc-seance" hidden><a id="lien-doc" class="action second">Télécharger le modèle du livrable (Word)</a></p>
+    <p><button class="action second" id="btn-rappel" aria-expanded="false" aria-controls="zone-rappel">? Rappel</button></p>
+    <section class="avis" id="zone-rappel" hidden><strong id="rappel-titre">Rappel</strong><p id="rappel-enonce"></p><p id="rappel-texte"></p></section>
     <section class="carte" id="p-attente">
       <h2>Vous êtes dans la séance</h2>
       <p>Suivez l'écran projeté. La Question s'affichera ici toute seule.</p>
@@ -58,12 +60,15 @@
       <p id="consigne-livrable"></p>
       <p><a id="lien-modele" class="action" download>1. Télécharger le modèle</a></p>
       <p class="statut" id="statut-modele"></p>
+      <p class="statut" id="envoi-plus-tard">■ Gardez votre fichier ouvert. L'envoi s'ouvrira à la page de remise, en fin de séance.</p>
+      <div id="zone-envoi" hidden>
       <label for="fichier">2. Choisir le fichier rempli (.docx)</label>
       <input id="fichier" type="file" accept=".docx">
       <p id="nom-final"></p>
       <p><button class="action" id="btn-envoyer" disabled>3. Envoyer mon livrable</button></p>
       <p class="statut" id="statut-envoi" role="status"></p>
       <div class="avis" id="repli" hidden>Envoi non confirmé. Repli par mail : <a id="lien-repli" href="#">ouvrir mon mail</a>, puis joignez votre fichier vous-même.</div>
+      </div>
     </section>
 
     <section class="carte" id="p-test" hidden>
@@ -132,18 +137,18 @@
   <div data-vue="fichiers" hidden>
     <section class="carte" id="carte-reception">
       <h2>Réception des fichiers des joueurs</h2>
-      <p>Tous les joueurs inscrits, un livrable par ligne. Les fichiers sont renommés NOM_Prenom_jeu33_exercice_AAAA-MM-JJ. Données personnelles : à ranger dans « resultats », jamais à publier.</p>
+      <p>Tous les joueurs inscrits, un livrable par ligne. Les fichiers sont renommés NOM_Prenom_jeu33_livrable_AAAA-MM-JJ. Données personnelles : à ranger dans « resultats », jamais à publier.</p>
       <p class="statut" id="rec-bilan" role="status"></p>
       <div class="ligne">
         <button class="action" id="rec-xlsx">Exporter la liste (.xlsx)</button>
         <button class="action" id="rec-zip">Télécharger tous les fichiers reçus (.zip)</button></div>
       <p class="statut" id="rec-etat" role="status"></p>
-      <div class="defile"><table><thead><tr><th>Pseudo</th><th>Nom</th><th>Prénom</th><th>Exercice</th><th>Réception</th><th>Nom du fichier</th><th>Date</th><th>Note</th></tr></thead><tbody id="corps-suivi"></tbody></table></div>
+      <div class="defile"><table><thead><tr><th>Pseudo</th><th>Nom</th><th>Prénom</th><th>Livrable</th><th>Réception</th><th>Nom du fichier</th><th>Date</th><th>Note</th></tr></thead><tbody id="corps-suivi"></tbody></table></div>
     </section>
     <section class="carte"><h2>Notation (trois critères : 0, 2, 3 ou 5)</h2>
       <div class="champs">
         <div><label for="notation-joueur">Étudiant</label><select id="notation-joueur"></select></div>
-        <div><label for="notation-livrable">Exercice</label><select id="notation-livrable"></select></div>
+        <div><label for="notation-livrable">Livrable</label><select id="notation-livrable"></select></div>
         <div><label for="c1">Pertinence</label><select id="c1"><option>0</option><option>2</option><option>3</option><option>5</option></select></div>
         <div><label for="c2">Méthode</label><select id="c2"><option>0</option><option>2</option><option>3</option><option>5</option></select></div>
         <div><label for="c3">Qualité</label><select id="c3"><option>0</option><option>2</option><option>3</option><option>5</option></select></div>
@@ -210,16 +215,17 @@
 <script src="moteur/moteur/test-final.js?v=1"></script>
 <script src="moteur/moteur/bilan-test.js?v=1"></script>
 <script src="moteur/moteur/livrables.js?v=1"></script>
+<script src="moteur/moteur/rappel.js?v=1"></script>
 <script src="moteur/moteur/export.js?v=1"></script>
 <script src="moteur/moteur/signalements.js?v=1"></script>
 <script src="moteur/moteur/apercu.js?v=1"></script>
 <script src="moteur/moteur/voyant.js?v=1"></script>
 <script src="moteur/moteur/chiffrement.js?v=1"></script>
 <script src="moteur/moteur/enveloppe.js?v=1"></script>
-<script src="cles-tour.js?v=1"></script>
-<script src="questions-33.js?v=2"></script>
-<script src="corriges-33.js?v=2"></script>
+<script src="cles-tour.js?v=2"></script>
+<script src="questions-33.js?v=3"></script>
+<script src="corriges-33.js?v=3"></script>
 <script src="config-seance.js" onerror="window.CONFIG_SEANCE = {}"></script>
-<script src="app-33.js?v=1"></script>
+<script src="app-33.js?v=2"></script>
 </body>
 </html>

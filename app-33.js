@@ -37,8 +37,11 @@
   const cellules = (tr, t) => t.forEach(v => { const td = document.createElement('td'); if (v instanceof Node) td.appendChild(v); else td.textContent = v; tr.appendChild(td); });
   const bouton = (t, f, second) => { const b = document.createElement('button'); b.className = 'action' + (second ? ' second' : ''); b.textContent = t; b.onclick = f; return b; };
 
-  // Livrables Word (séances 4, 5 et 6) : à déclarer ici quand leurs modèles et leurs pages existent.
-  const LIVRABLES_TOUS = [];
+  // Livrables Word : un par séance, à déclarer ici quand leur modèle et leurs pages existent (étiquettes « exL1 » : consigne, « exL1:r » : remise).
+  const LIVRABLES_TOUS = [
+    { id: 'exL1', exercice: 1, titre: 'La carte de ce qu\'il faut protéger', consigne: 'Exercices 1 et 2, puis votre cinquième élément. Un document par personne, en-tête complet.', chapitre: 'Sécurité de l\'information et cybercriminalité', item: 'Acteurs de la cybersécurité', rappel: 'Quatre besoins : D disponibilité, I intégrité, C confidentialité, P preuve. Gravité : 1 gênant, 2 sérieux, 3 vital.', modeleUrl: 'modeles/33-livrable-1-carte-a-proteger.docx', nomFichier: '33-livrable-1-carte-a-proteger.docx' },
+    { id: 'exL2', exercice: 2, titre: 'Les accès remis en ordre', consigne: 'Exercices 3 et 4, puis votre sixième accès. Un document par personne, en-tête complet. Aucun vrai mot de passe.', chapitre: 'Bonnes pratiques pour l\'authentification', item: 'Notion de cryptographie', rappel: 'Pour chaque accès : ce qui peut arriver, une mesure, un seul responsable, un délai (aujourd\'hui, cette semaine, ce mois-ci).', modeleUrl: 'modeles/33-livrable-2-acces-remis-en-ordre.docx', nomFichier: '33-livrable-2-acces-remis-en-ordre.docx' },
+  ];
   const LIVRABLES = L.declarer(LIVRABLES_TOUS.filter(l => Object.values(JOUR.pages).includes(l.id)));
   if (JOUR.doc) { el('doc-seance').hidden = false; el('lien-doc').href = JOUR.doc.url; el('lien-doc').setAttribute('download', JOUR.doc.nom); }
   if (!LIVRABLES.size) ['zone-livrable-secours', 'onglet-fichiers', 'boutons-livrables'].forEach(i => { el(i).hidden = true; });
@@ -51,7 +54,8 @@
     if (g === 'TEST' || g === 'TEST:c') return { test: true, c: g !== 'TEST' };
     const m = /^Q(.+?)(:c)?$/.exec(g || '');
     if (m && QS.has(m[1])) return { q: m[1], c: !!m[2] };
-    return LIVRABLES.has(g) ? { ex: g } : null;
+    const x = /^(.+?)(:r)?$/.exec(g || '');
+    return x && LIVRABLES.has(x[1]) ? { ex: x[1], r: !!x[2] } : null;
   }
   function signalDiapo(o, meta) {
     if (!o || o.k !== 'S') return;
@@ -122,15 +126,27 @@
     const dedans = moi.inscrit || APERCU;
     el('accueil').hidden = dedans; el('direct').hidden = !dedans;
     const enTest = testVisible();
-    dire('bandeau-q', enTest ? 'Test final' : !vue ? (JOUR.titre || 'Bienvenue') : vue.q ? `Question ${vue.q} · page ${QS.get(vue.q).p}` : `Exercice ${LIVRABLES.get(vue.ex).exercice} · page ${vue.n || '—'}`);
+    dire('bandeau-q', enTest ? 'Test final' : !vue ? (JOUR.titre || 'Bienvenue') : vue.q ? `Question ${vue.q} · page ${QS.get(vue.q).p}` : `Livrable ${LIVRABLES.get(vue.ex).exercice} · page ${vue.n || '—'}`);
     if (!dedans) { dire('statut-accueil', vue ? '● La séance a commencé : inscrivez-vous pour répondre.' : ''); return; }
     dire('statut-inscription', APERCU ? '' : moi.confirme ? `${moi.av} ${moi.pseudo} · ✓ inscription reçue` : '● Inscription envoyée, en attente de la tour de l\'enseignant.');
     el('p-test').hidden = !enTest; el('p-attente').hidden = enTest || !!vue; el('p-question').hidden = enTest || !(vue && vue.q); el('p-livrable').hidden = enTest || !(vue && vue.ex);
+    majRappel(enTest);
     if (enTest) { afficherTest(); return; }
     if (vue && vue.q) afficherQuestion(vue.q, vue.c);
-    if (vue && vue.ex) afficherLivrable(vue.ex);
+    if (vue && vue.ex) afficherLivrable(vue.ex, vue.r);
     afficherScore();
   }
+  // ---- Rappel (règle 21) : énoncé et notion de la dernière Question, ou repères du livrable ; masqué pendant le test ----
+  let derniereQ = '';
+  function majRappel(enTest) {
+    const id = AC.RAPPEL.questionCourante({ cur: vue && vue.q ? { qid: vue.q } : null }, { lq: derniereQ }); derniereQ = id;
+    const d = QS.get(id), l = vue && vue.ex ? LIVRABLES.get(vue.ex) : null;
+    el('btn-rappel').hidden = enTest; if (enTest) el('zone-rappel').hidden = true;
+    dire('rappel-titre', l ? `Rappel · livrable ${l.exercice}` : d ? `Rappel · Question ${id}` : 'Rappel');
+    dire('rappel-enonce', l ? l.titre : d ? d.q : 'Aucune Question pour le moment. Le rappel se remplira tout seul.');
+    dire('rappel-texte', l ? l.rappel : AC.RAPPEL.texteRappel(d) || '');
+  }
+  el('btn-rappel').onclick = () => { const z = el('zone-rappel'); z.hidden = !z.hidden; el('btn-rappel').setAttribute('aria-expanded', !z.hidden); };
   function afficherQuestion(q, correction) {
     const d = QS.get(q), bonne = etatTour && etatTour.clos[q], r = moi.rep[q], ferme = !!bonne || correction;
     dire('enonce', d.q);
@@ -215,15 +231,20 @@
 
   // ---- livrable ----
   let livrableCourant = null; const attente = new Map();
-  function afficherLivrable(id) {
+  function afficherLivrable(id, remise) {
     const l = LIVRABLES.get(id);
-    if (!l || (livrableCourant && livrableCourant.id === id)) return;       // même page rejouée : ne rien effacer
-    livrableCourant = l; el('choix-livrable').value = id; el('fichier').value = '';
-    dire('titre-livrable', `Exercice ${l.exercice} : ${l.titre}`); dire('consigne-livrable', `${l.consigne} ${l.chapitre} · ${l.item}.`);
-    const a = el('lien-modele'); a.href = l.modeleUrl; a.setAttribute('download', l.nomFichier);
+    if (!l) return;
     const recu = moi.envoyes.includes(id);
-    dire('statut-modele', ''); dire('nom-final', ''); dire('statut-envoi', recu ? '✓ Livrable reçu par votre enseignant. Envoi définitif.' : '');
-    el('btn-envoyer').disabled = true; el('repli').hidden = true; el('fichier').disabled = recu || APERCU;
+    if (!(livrableCourant && livrableCourant.id === id)) {                  // même page rejouée : ne rien effacer
+      livrableCourant = l; el('choix-livrable').value = id; el('fichier').value = '';
+      dire('titre-livrable', `Livrable ${l.exercice} : ${l.titre}`); dire('consigne-livrable', `${l.consigne} ${l.chapitre} · ${l.item}.`);
+      const a = el('lien-modele'); a.href = l.modeleUrl; a.setAttribute('download', l.nomFichier);
+      dire('statut-modele', ''); dire('nom-final', ''); dire('statut-envoi', ''); el('btn-envoyer').disabled = true; el('repli').hidden = true;
+    }
+    // L'envoi est définitif : il ne s'ouvre qu'à la page de remise (ou avec la liste de secours).
+    el('zone-envoi').hidden = !remise && !recu; el('envoi-plus-tard').hidden = remise || recu;
+    if (recu) dire('statut-envoi', '✓ Livrable reçu par votre enseignant. Envoi définitif.');
+    el('fichier').disabled = recu || APERCU;
   }
   el('lien-modele').onclick = e => {
     if (APERCU) { e.preventDefault(); return; }
@@ -241,7 +262,7 @@
     if (APERCU || !l || !f || moi.envoyes.includes(l.id)) return;
     if (!L.enteteComplete(moi)) { dire('statut-envoi', '✗ Nom et prénom requis avant l\'envoi.'); return; }
     const nom = nomFinal(f);
-    if (!window.confirm(`Envoyer pour l'exercice ${l.exercice} ?\n\n${nom}\n\nL'envoi est définitif.`)) return;
+    if (!window.confirm(`Envoyer le livrable ${l.exercice} ?\n\n${nom}\n\nL'envoi est définitif.`)) return;
     el('btn-envoyer').disabled = true; dire('statut-envoi', '● Envoi en cours…');
     const scelle = await ENV.chiffrer(new Uint8Array(await f.arrayBuffer()));   // la clé du fichier part dans l'en-tête scellé
     const fid = AC.rid(12), morceaux = L.decouper(scelle.ct, AC.CH);
@@ -314,8 +335,8 @@
       const r = moi.rep[m.q]; if (r && r.ts === m.ts) { r.recu = true; r.tard = m.e === 'close'; garder(); afficher(); }
     }
   }
-  const ouvrirMoi = id => { if (!APERCU && id) { vue = { ex: id, n: +(Object.keys(JOUR.pages).find(k => JOUR.pages[k] === id) || 0), t: Date.now() }; afficher(); } };
-  for (const l of LIVRABLES.values()) el('choix-livrable').add(new Option(`Exercice ${l.exercice} · ${l.titre}`, l.id));
+  const ouvrirMoi = id => { if (!APERCU && id) { vue = { ex: id, r: true, n: +(Object.keys(JOUR.pages).find(k => JOUR.pages[k] === id) || 0), t: Date.now() }; afficher(); } };
+  for (const l of LIVRABLES.values()) el('choix-livrable').add(new Option(`Livrable ${l.exercice} · ${l.titre}`, l.id));
   el('choix-livrable').onchange = e => ouvrirMoi(e.target.value);
 
   // =====================================================================================
@@ -478,7 +499,7 @@
     const n = signalements.length; signalements = SIG.ajouterSignalement(signalements, rec);
     if (signalements.length !== n) { exporte = false; await sauverSignalements(); majSignalements(); }
   }
-  const libelleQ = q => QS.has(q) ? 'Question ' + q : /^B\d+$/.test(q) ? 'Test, question ' + q.slice(1) + ' de la banque' : LIVRABLES.has(q) ? 'Exercice ' + LIVRABLES.get(q).exercice : q;
+  const libelleQ = q => QS.has(q) ? 'Question ' + q : /^B\d+$/.test(q) ? 'Test, question ' + q.slice(1) + ' de la banque' : LIVRABLES.has(q) ? 'Livrable ' + LIVRABLES.get(q).exercice : q;
   function majSignalements() {
     const n = SIG.aApprouver(signalements); dire('nb-signal', n ? `(${n} à approuver)` : '');
     el('corps-signalements').replaceChildren(...signalements.map(r => {
@@ -548,7 +569,7 @@
     dire('statut-plan-b', v && v.test ? (v.c ? `✓ Page ${n} : fin du test, voir l'onglet « Test final ».` : `✓ Page ${n} : test final ouvert chez les étudiants.`) : !ok ? '✗ Envoi impossible : relais injoignable.' : v ? `✓ Page ${n} : ${v.q ? (v.c ? 'correction de la Question ' : 'Question ') + v.q : libelleQ(v.ex)} affichée chez les étudiants.` : `▲ Page ${n} : pas de Question sur cette page.`);
   }
   el('btn-plan-b').onclick = () => { const n = +el('plan-b').value; if (n) piloter(n, JOUR.pages[n] || ''); };
-  for (const l of LIVRABLES.values()) el('boutons-livrables').append(bouton(`Ouvrir l'exercice ${l.exercice}`, () => piloter(+(Object.keys(JOUR.pages).find(k => JOUR.pages[k] === l.id) || 0), l.id)));
+  for (const l of LIVRABLES.values()) for (const [t, g] of [['consigne', l.id], ['remise', l.id + ':r']]) el('boutons-livrables').append(bouton(`Livrable ${l.exercice} · ${t}`, () => piloter(+(Object.keys(JOUR.pages).find(k => JOUR.pages[k] === g) || 0), g), true));
   for (const b of ['btn-resync', 'btn-resync-joueur']) el(b).onclick = () => { if (relay) relay.resync(); relancer(true); voyant(); };
 
   // ---- écran « Livrables » ----
@@ -557,11 +578,11 @@
   function majFichiers() {
     if (!pret) return;
     const l = reception(), b = L.bilanReception(l);
-    dire('rec-bilan', b.length ? b.map(x => `Exercice ${x.exercice} : ${x.recus} / ${x.attendus} reçu${x.recus > 1 ? 's' : ''}`).join(' · ') : 'Aucun joueur inscrit pour le moment.');
-    el('corps-suivi').replaceChildren(...l.map(x => { const tr = document.createElement('tr'), n = noteDe(x.pid, x.livrable); cellules(tr, [x.pseudo, x.nom, x.prenom, 'Exercice ' + x.exercice, x.reception, x.nomFichier, x.date, n === null ? '● non noté' : n + ' / 20']); return tr; }));
+    dire('rec-bilan', b.length ? b.map(x => `Livrable ${x.exercice} : ${x.recus} / ${x.attendus} reçu${x.recus > 1 ? 's' : ''}`).join(' · ') : 'Aucun joueur inscrit pour le moment.');
+    el('corps-suivi').replaceChildren(...l.map(x => { const tr = document.createElement('tr'), n = noteDe(x.pid, x.livrable); cellules(tr, [x.pseudo, x.nom, x.prenom, 'Livrable ' + x.exercice, x.reception, x.nomFichier, x.date, n === null ? '● non noté' : n + ' / 20']); return tr; }));
     const s = el('notation-joueur'), v = s.value; s.replaceChildren(...[...S.joueurs.values()].map(j => new Option(`${j.nom} ${j.prenom}`, j.pid))); if (v) s.value = v;
   }
-  for (const l of LIVRABLES.values()) el('notation-livrable').add(new Option(`Exercice ${l.exercice}`, l.id));
+  for (const l of LIVRABLES.values()) el('notation-livrable').add(new Option(`Livrable ${l.exercice}`, l.id));
   el('btn-noter').onclick = () => {
     const cle = el('notation-joueur').value + '|' + el('notation-livrable').value, c = ['c1', 'c2', 'c3'].map(k => +el(k).value);
     if (!el('notation-joueur').value) return;
@@ -570,9 +591,9 @@
   const octets = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
   const feuille = (nom, rows, widths, dec) => EX.xlsxBuild([{ name: nom, rows: rows.concat([[], [EX.COPIE]]), widths, dec, filter: true, last: rows.length }]);
   const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-  const feuilleReception = () => feuille('Réception', [['Pseudo', 'Nom', 'Prénom', 'Exercice', 'Réception', 'Nom du fichier', 'Date', 'Pertinence', 'Méthode', 'Qualité', 'Note /20']].concat(reception().map(x => {
+  const feuilleReception = () => feuille('Réception', [['Pseudo', 'Nom', 'Prénom', 'Livrable', 'Réception', 'Nom du fichier', 'Date', 'Pertinence', 'Méthode', 'Qualité', 'Note /20']].concat(reception().map(x => {
     const c = notes.get(x.pid + '|' + x.livrable) || ['', '', '']; const n = noteDe(x.pid, x.livrable);
-    return [x.pseudo, x.nom, x.prenom, `Exercice ${x.exercice} · ${x.titre}`, x.reception, x.nomFichier, x.date, ...c, n === null ? '● en attente' : n]; })), [16, 18, 18, 46, 14, 52, 18, 12, 12, 12, 14], [10]);
+    return [x.pseudo, x.nom, x.prenom, `Livrable ${x.exercice} · ${x.titre}`, x.reception, x.nomFichier, x.date, ...c, n === null ? '● en attente' : n]; })), [16, 18, 18, 46, 14, 52, 18, 12, 12, 12, 14], [10]);
   const contenus = d => [...fichiers.values()].map(r => ({ name: d + r.nomFichier, data: octets(r.contenu) }));
   el('rec-xlsx').onclick = () => { telecharger(feuilleReception(), XLSX, `33-reception-fichiers-${jourISO()}.xlsx`); dire('rec-etat', '✓ Liste téléchargée.'); };
   el('rec-zip').onclick = () => {
@@ -585,8 +606,8 @@
     const textes = q => ({ serie: QS.get(q).q, page: QS.get(q).p, o: QS.get(q).o, expl: lettresBonnes(CLE[q]).split('').map(l => CLE[q].e[LET.indexOf(l)]).join(' ') + ' À retenir : ' + CLE[q].ret });
     const p = EX.exporterCours({ numero: JEU, titre: TITRE, date: jourISO(), seance: `${JOUR.titre} (${sid})` }, {
       joueurs: [...S.joueurs.values()], cours: { n: SE.maximum(S, CLE), lignes: j => SE.lignes(S, CLE, j.pid, textes) },
-      livrables: { items: [...LIVRABLES.values()].map(l => ({ id: 'Exercice ' + l.exercice, titre: l.titre, l: l.id })), noteDe: (j, id) => noteDe(j.pid, [...LIVRABLES.values()].find(l => 'Exercice ' + l.exercice === id).id) } });
-    const sig = [['Date', 'Auteur', 'Origine', 'Question ou exercice', 'Page', 'Type', 'Problème', 'Statut']].concat(signalements.map(r => [new Date(r.ts).toLocaleString('fr-FR'), r.n, r.from, libelleQ(r.qid), r.page || '', r.type, r.txt, r.st]));
+      livrables: { items: [...LIVRABLES.values()].map(l => ({ id: 'Livrable ' + l.exercice, titre: l.titre, l: l.id })), noteDe: (j, id) => noteDe(j.pid, [...LIVRABLES.values()].find(l => 'Livrable ' + l.exercice === id).id) } });
+    const sig = [['Date', 'Auteur', 'Origine', 'Question ou livrable', 'Page', 'Type', 'Problème', 'Statut']].concat(signalements.map(r => [new Date(r.ts).toLocaleString('fr-FR'), r.n, r.from, libelleQ(r.qid), r.page || '', r.type, r.txt, r.st]));
     let test = [];
     if (T && cleTest) {
       if (T.e === 'ouvert' && !window.confirm('Le test final est encore ouvert. Exporter les réponses reçues jusqu\'ici ?')) return;

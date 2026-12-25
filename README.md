@@ -1,6 +1,6 @@
 # 33 - Cybersécurité, PowerPoint MDS
 
-Jeu couplé aux six PowerPoint « Cybersécurité » (My Digital School, Bac+5 marketing digital, six séances de 3 h 30 en 2027). Fil rouge : My Digital Society, agence fictive, sans lien avec l'école. Séances 1 et 2 disponibles ; séances 3 à 6 à venir.
+Jeu couplé aux six PowerPoint « Cybersécurité » (My Digital School, Bac+5 marketing digital, six séances de 3 h 30 en 2027). Fil rouge : My Digital Society, agence fictive, sans lien avec l'école. Séances 1 et 2 disponibles (Questions, rappel, livrables Word 1 et 2) ; séances 3 à 6 et test final à venir.
 
 Le moteur commun est relié par sous-module Git (dossier `moteur/`). Ce dépôt ne contient que le contenu propre du jeu.
 
