@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PROJECTION · Classement · Jeu 33 Cybersécurité</title>
-<link rel="stylesheet" href="style-33.css?v=2">
+<link rel="stylesheet" href="style-33.css?v=3">
 <style>
   main { max-width: none; padding: 20px 32px; }
   #q { font-size: 30px; font-weight: bold; margin: 0 0 8px; } #compte { font-size: 26px; font-weight: bold; margin: 0 0 12px; }
@@ -14,32 +14,43 @@
   .j { display: grid; grid-template-columns: 46px 44px minmax(0, 1.1fr) minmax(0, 2fr) 110px; gap: 12px; align-items: center; font-size: 24px; }
   .j b { text-align: right; } .j .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .barre { height: 24px; border-radius: 12px; }
   .barre i { transition: width .8s; } @media (prefers-reduced-motion: reduce) { .barre i { transition: none; } }
+  #suivi-eleves { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); } .eleve { font-size: 21px; } .serre .eleve { font-size: 17px; padding: 6px 10px; } #suivi-eleves.serre { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 </style>
 </head>
 <body>
 <header><span class="titre">Jeu 33 · Cybersécurité</span><span id="bandeau-q">Classement</span><span class="voyant" id="voyant">■ Synchro : en attente</span></header>
 <main>
   <section class="carte" id="zone-q" hidden><p id="q"></p><p id="compte"></p><div id="rep"></div></section>
-  <section class="carte"><h2 id="titre-cl">Classement</h2><div id="cl"></div><p id="vide">Les joueurs apparaissent ici après leur inscription.</p></section>
+  <section class="carte" id="zone-suivi" hidden><h2 id="suivi-titre"></h2><div class="eleves" id="suivi-eleves"></div></section>
+  <section class="carte" id="zone-cl"><h2 id="titre-cl">Classement</h2><div id="cl"></div><p id="vide">Les joueurs apparaissent ici après leur inscription.</p></section>
 </main>
 <footer>© 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés. Source : production de l'auteur.</footer>
 <script>var AC = {};</script>
-<script src="moteur/transport/relais.js?v=1"></script>
+<script src="moteur/transport/relais.js?v=2"></script>
 <script src="moteur/moteur/voyant.js?v=1"></script>
 <script src="moteur/moteur/enveloppe.js?v=1"></script>
+<script src="moteur/moteur/suivi.js?v=1"></script>
 <script src="cles-tour.js?v=2"></script>
-<script src="questions-33.js?v=3"></script>
+<script src="questions-33.js?v=4"></script>
 <script>
-/* Écran projeté : pseudos seulement, jamais un nom. La bonne réponse n'arrive qu'après la clôture par la tour. */
+/* Écran projeté. Classement par pseudos. Suivi élève par élève (règle 44) : les noms viennent de la tour par le canal interne du navigateur
+   (même PC, même navigateur), sans la réponse choisie, et jamais par le relais. La bonne réponse n'arrive qu'après la clôture par la tour. */
 (function () {
   const el = i => document.getElementById(i), sid = (AC.hash().sid || '').replace(/[^a-zA-Z0-9]/g, '');
   const QS = new Map(((AC.QUESTIONS[sid] || {}).qs || []).map(q => [q.num, q])), PUB = AC.ENVELOPPE.clesPubliques(AC.CLES.pub);
-  let e = null, c = null, ct = null, liaison = '';
+  let e = null, c = null, ct = null, sv = null, liaison = '';
   const relay = sid.length >= 6 ? new AC.Relay(undefined, sid) : null;
   const barre = pct => { const b = document.createElement('div'), i = document.createElement('i'); b.className = 'barre'; i.style.width = pct + '%'; b.append(i); return b; };
   const T = (t, cl, tag) => { const s = document.createElement(tag || 'span'); s.textContent = t; if (cl) s.className = cl; return s; };
   function voyant(x) { if (x) liaison = x; el('voyant').textContent = 'Synchro : ' + AC.VOYANT.libelleVoyant(AC.VOYANT.etatVoyant(relay && relay.wsUp() ? 'WebSocket' : liaison === 'ok' ? 'ntfy' : '')); }
-  function dessiner() {
+  function suivi() {                                                      // visible tant que la page suivie est ouverte
+    const vu = sv && sv.type && !(sv.type === 'question' && e && (e.q !== sv.q || e.clos[e.q]));
+    el('zone-suivi').hidden = !vu; el('zone-cl').hidden = !!vu;
+    if (vu && sv.type === 'question') el('compte').textContent = '● Ouverte';                 // un seul compteur, celui du suivi
+    if (vu) { el('suivi-titre').textContent = `${sv.titre} · ${sv.total}`; el('suivi-eleves').className = 'eleves' + (sv.l.length > 24 ? ' serre' : ''); AC.SUIVI.dessiner(el('suivi-eleves'), sv.l); }
+  }
+  function dessiner() { ecran(); suivi(); }
+  function ecran() {
     const enTest = e && e.test && (e.test.e === 'ouvert' || ct || !QS.get(e.q));
     const d = !enTest && e && QS.get(e.q), b = d && e.clos[e.q];
     el('zone-q').hidden = !d; el('bandeau-q').textContent = d ? `Question ${d.num} · page ${d.p}` : enTest ? 'Test final' : 'Classement';
@@ -64,6 +75,7 @@
     if (m.k === 'clt' && (!ct || m.ts > ct.ts) && (!e || m.gen >= e.gen)) { ct = m; dessiner(); }
     if (m.k === 'cl' && (!c || m.ts > c.ts) && (!e || m.gen >= e.gen)) { c = m; dessiner(); }
   }, voyant);
+  if ((AC.QUESTIONS[sid] || {}).noms) AC.SUIVI.recepteur(sid, m => { sv = m; dessiner(); });
   setInterval(voyant, 5000);
 })();
 </script>

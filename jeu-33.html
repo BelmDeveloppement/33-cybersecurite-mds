@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JOUEUR · Jeu 33 Cybersécurité</title>
-<link rel="stylesheet" href="style-33.css?v=2">
+<link rel="stylesheet" href="style-33.css?v=3">
 </head>
 <body>
 <div id="bandeau-apercu" hidden></div>
@@ -27,7 +27,7 @@
 <div id="vue-joueur">
   <section class="carte" id="accueil">
     <h2>Entrer dans la séance</h2>
-    <p>Votre nom et votre prénom sont chiffrés : seul votre enseignant les lit. Votre pseudo et votre avatar sont affichés dans le classement.</p>
+    <p id="info-noms"></p>
     <div class="champs">
       <div><label for="nom">Nom</label><input id="nom" autocomplete="family-name" maxlength="60"></div>
       <div><label for="prenom">Prénom</label><input id="prenom" autocomplete="given-name" maxlength="60"></div>
@@ -109,7 +109,7 @@
       <p class="statut" id="diapo-courante">Diapositive courante : —</p>
       <p id="q-texte"></p>
       <p class="statut" id="q-compte"></p>
-      <p id="q-absents"></p>
+      <div id="suivi" hidden><h3 id="suivi-titre"></h3><div class="eleves" id="suivi-eleves"></div></div>
       <div class="ligne">
         <button class="action" id="btn-clore" disabled>Clore et corriger</button>
         <button class="action second" id="btn-detail" disabled>Correction très détaillée</button>
@@ -208,7 +208,7 @@
 <footer>© 2026 SAS BELM DEVELOPPEMENT. Tous droits réservés. Source : production de l'auteur.</footer>
 
 <script>var AC = {};   // requis par le moteur commun avant son chargement</script>
-<script src="moteur/transport/relais.js?v=1"></script>
+<script src="moteur/transport/relais.js?v=2"></script>
 <script src="moteur/moteur/classement.js?v=1"></script>
 <script src="moteur/moteur/points-cours.js?v=1"></script>
 <script src="moteur/moteur/seance-cours.js?v=1"></script>
@@ -216,16 +216,17 @@
 <script src="moteur/moteur/bilan-test.js?v=1"></script>
 <script src="moteur/moteur/livrables.js?v=1"></script>
 <script src="moteur/moteur/rappel.js?v=1"></script>
+<script src="moteur/moteur/suivi.js?v=1"></script>
 <script src="moteur/moteur/export.js?v=1"></script>
-<script src="moteur/moteur/signalements.js?v=1"></script>
+<script src="moteur/moteur/signalements.js?v=2"></script>
 <script src="moteur/moteur/apercu.js?v=1"></script>
 <script src="moteur/moteur/voyant.js?v=1"></script>
 <script src="moteur/moteur/chiffrement.js?v=1"></script>
 <script src="moteur/moteur/enveloppe.js?v=1"></script>
 <script src="cles-tour.js?v=2"></script>
-<script src="questions-33.js?v=3"></script>
-<script src="corriges-33.js?v=3"></script>
+<script src="questions-33.js?v=4"></script>
+<script src="corriges-33.js?v=4"></script>
 <script src="config-seance.js" onerror="window.CONFIG_SEANCE = {}"></script>
-<script src="app-33.js?v=2"></script>
+<script src="app-33.js?v=3"></script>
 </body>
 </html>

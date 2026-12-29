@@ -110,3 +110,8 @@ tbody tr:hover { background: #143a5f55; }
 footer { color: var(--mu); }
 a { color: var(--bl); }
 #detail { background: #0A1730; border-color: var(--bl); color: var(--tx); }
+/* Suivi élève par élève (règle 44) : mot et symbole, la couleur ne fait qu'aider */
+.eleves { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin: 8px 0 12px; }
+.eleve { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0 10px; align-items: center; padding: 8px 12px; border: 2px dashed var(--or); border-radius: 10px; background: var(--pn2); }
+.eleve .av { grid-row: span 2; font-size: 1.3em; } .eleve .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .eleve small { color: var(--mu); margin-left: 8px; } .eleve strong { color: var(--or); font-size: .85em; }
+.eleve.fait { border: 2px solid var(--bl); } .eleve.fait strong { color: var(--bl); }

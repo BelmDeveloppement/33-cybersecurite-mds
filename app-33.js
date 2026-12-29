@@ -41,9 +41,12 @@
   const LIVRABLES_TOUS = [
     { id: 'exL1', exercice: 1, titre: 'La carte de ce qu\'il faut protéger', consigne: 'Exercices 1 et 2, puis votre cinquième élément. Un document par personne, en-tête complet.', chapitre: 'Sécurité de l\'information et cybercriminalité', item: 'Acteurs de la cybersécurité', rappel: 'Quatre besoins : D disponibilité, I intégrité, C confidentialité, P preuve. Gravité : 1 gênant, 2 sérieux, 3 vital.', modeleUrl: 'modeles/33-livrable-1-carte-a-proteger.docx', nomFichier: '33-livrable-1-carte-a-proteger.docx' },
     { id: 'exL2', exercice: 2, titre: 'Les accès remis en ordre', consigne: 'Exercices 3 et 4, puis votre sixième accès. Un document par personne, en-tête complet. Aucun vrai mot de passe.', chapitre: 'Bonnes pratiques pour l\'authentification', item: 'Notion de cryptographie', rappel: 'Pour chaque accès : ce qui peut arriver, une mesure, un seul responsable, un délai (aujourd\'hui, cette semaine, ce mois-ci).', modeleUrl: 'modeles/33-livrable-2-acces-remis-en-ordre.docx', nomFichier: '33-livrable-2-acces-remis-en-ordre.docx' },
+    { id: 'exL3', exercice: 3, titre: 'La revue du site', consigne: 'Exercices 5 et 6, puis votre relevé personnel. Un document par personne, en-tête complet. On regarde seulement ce qui est public.', chapitre: 'Les règles d\'or de la sécurité web', item: 'Navigation web et messagerie électronique', rappel: 'Trois verdicts : faiblesse, incident possible, rassurant. Garder la preuve avant de corriger. Six heures au plus.', modeleUrl: 'modeles/33-livrable-3-revue-du-site.docx', nomFichier: '33-livrable-3-revue-du-site.docx' },
   ];
   const LIVRABLES = L.declarer(LIVRABLES_TOUS.filter(l => Object.values(JOUR.pages).includes(l.id)));
   if (JOUR.doc) { el('doc-seance').hidden = false; el('lien-doc').href = JOUR.doc.url; el('lien-doc').setAttribute('download', JOUR.doc.nom); }
+  // Règles 33 et 44 : le nom n'est projeté que dans les séances dont le PowerPoint l'annonce (JOUR.noms).
+  dire('info-noms', JOUR.noms ? 'Votre nom et votre prénom voyagent chiffrés vers votre enseignant. Ils peuvent être projetés en classe, pour voir qui a répondu, jamais votre réponse. Le classement montre seulement votre pseudo et votre avatar.' : 'Votre nom et votre prénom sont chiffrés : seul votre enseignant les lit. Votre pseudo et votre avatar sont affichés dans le classement.');
   if (!LIVRABLES.size) ['zone-livrable-secours', 'onglet-fichiers', 'boutons-livrables'].forEach(i => { el(i).hidden = true; });
 
   // ================= Diapositive en cours (complément PowerPoint ou plan B) =================
@@ -530,7 +533,7 @@
     dire('bandeau-q', q ? `Question ${q} · page ${d.p}` : vue && vue.ex ? libelleQ(vue.ex) : JOUR.titre);
     dire('q-texte', q ? d.q : 'La Question s\'ouvre toute seule quand vous affichez sa page. La page de correction la clôt.');
     dire('q-compte', q ? `${close ? '■ Close' : '● Ouverte'} · ${n} réponse${n > 1 ? 's' : ''} sur ${t}` : '');
-    const abs = q && !close ? SE.sansReponse(S, q) : []; dire('q-absents', abs.length && n ? 'Sans réponse : ' + abs.map(j => j.pseudo).join(', ') : '');
+    majSuivi(q, close);
     el('btn-clore').disabled = !q || close || !n; el('btn-detail').disabled = !q;
     el('corps-questions').replaceChildren(...JOUR.qs.map(x => {
       const tr = document.createElement('tr'), e = SE.etat(S, x.num), nb = SE.nbReponses(S, x.num), a = document.createElement('span');
@@ -546,6 +549,17 @@
       const tr = document.createElement('tr'), j = S.joueurs.get(x.pid), b = document.createElement('div'), i = document.createElement('i'); b.className = 'barre'; i.style.width = x.pct + '%'; b.append(i);
       cellules(tr, [max ? x.rang : '—', `${x.av} ${x.n}`, `${j.nom} ${j.prenom}`, `${x.pts} / ${max}`, b]); return tr;
     }));
+  }
+  // Suivi élève par élève (règle 44) : à la tour, et en projection par le canal interne du navigateur.
+  let canal = null;
+  function majSuivi(q, close) {
+    const SV = AC.SUIVI, j = [...S.joueurs.values()], enTest = !!(T && T.e === 'ouvert'), liv = !enTest && !q && vue && vue.ex && vue.r ? vue.ex : '';
+    let type = '', l = [], titre = '';
+    if (enTest) { type = 'test'; titre = 'Test final'; l = SV.lignes(j, p => (T.rep.get(p) || {}).v, type); }
+    else if (q && !close) { const abs = new Set(SE.sansReponse(S, q).map(x => x.pid)); type = 'question'; titre = 'Question ' + q; l = SV.lignes(j, p => !abs.has(p), type); }
+    else if (liv) { type = 'livrable'; titre = libelleQ(liv); l = SV.lignes(j, p => fichiers.has(p + '|' + liv), type); }
+    el('suivi').hidden = !l.length; dire('suivi-titre', l.length ? `${titre} · ${SV.total(l, type)}` : ''); SV.dessiner(el('suivi-eleves'), SV.attenteDabord(l));
+    if (JOUR.noms) { canal = canal || SV.emetteur(sid); canal.envoyer({ type: l.length ? type : '', q, titre, total: l.length ? SV.total(l, type) : '', l: SV.pourProjection(l) }); }
   }
   // Correction très détaillée (règle 27) : lue dans les corrigés déchiffrés, jamais envoyée.
   let detailQ = '';
@@ -577,6 +591,7 @@
   const noteDe = (pid, id) => { const c = notes.get(pid + '|' + id); return c ? L.noteLivrable(c) : null; };
   function majFichiers() {
     if (!pret) return;
+    if (vue && vue.ex) majSuivi('', false);
     const l = reception(), b = L.bilanReception(l);
     dire('rec-bilan', b.length ? b.map(x => `Livrable ${x.exercice} : ${x.recus} / ${x.attendus} reçu${x.recus > 1 ? 's' : ''}`).join(' · ') : 'Aucun joueur inscrit pour le moment.');
     el('corps-suivi').replaceChildren(...l.map(x => { const tr = document.createElement('tr'), n = noteDe(x.pid, x.livrable); cellules(tr, [x.pseudo, x.nom, x.prenom, 'Livrable ' + x.exercice, x.reception, x.nomFichier, x.date, n === null ? '● non noté' : n + ' / 20']); return tr; }));
