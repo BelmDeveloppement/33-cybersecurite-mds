@@ -4,6 +4,7 @@
 AC.QUESTIONS = {
  "MDS33S1": {
   "titre": "Séance 1 · Pourquoi une agence est une cible",
+  "noms": true,
   "doc": {
    "nom": "33-livrable-1-carte-a-proteger.docx",
    "url": "modeles/33-livrable-1-carte-a-proteger.docx"
@@ -190,6 +191,7 @@ AC.QUESTIONS = {
  },
  "MDS33S2": {
   "titre": "Séance 2 · Mots de passe et cryptographie",
+  "noms": true,
   "doc": {
    "nom": "33-livrable-2-acces-remis-en-ordre.docx",
    "url": "modeles/33-livrable-2-acces-remis-en-ordre.docx"
